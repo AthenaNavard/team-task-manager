@@ -1,6 +1,8 @@
 export type Role = "admin" | "member";
+
 export type TaskPriority = "low" | "medium" | "high";
-export type TaskStatus = "todo" | "in-progress" | "done";
+
+export type TaskStatus = "todo" | "in_progress" | "done";
 
 export interface TeamMember {
   id: string;
@@ -11,27 +13,28 @@ export interface TeamMember {
 
 export interface UserAccount {
   id: string;
-  username: string;
+  name: string;
   email: string;
-  password: string;
-  memberId?: string;
+  password: string; // فقط برای شبیه‌سازی آموزشی در localStorage
+  memberId: string;
 }
 
 export interface Project {
   id: string;
   title: string;
   description: string;
-  createdAt: string; // تاریخ ایجاد به‌صورت ISO یا YYYY-MM-DD
+  createdAt: string;
 }
 
 export interface Task {
   id: string;
+  projectId: string;
   title: string;
   description: string;
   priority: TaskPriority;
   status: TaskStatus;
-  assignedTo?: string; // شناسه عضو تیم که وظیفه به او اختصاص داده شده است
-  dueDate?: string; // تاریخ سررسید به‌صورت ISO یا YYYY-MM-DD
+  dueDate: string;
+  assigneeId: string;
 }
 
 export interface AppData {
@@ -40,5 +43,5 @@ export interface AppData {
   projects: Project[];
   tasks: Task[];
   currentUserId: string | null;
-  dismissedReminderKeys: string[]; // جلوگیری از نمایش تکراری یادآوری‌ها
+  dismissedReminderKeys: string[];
 }

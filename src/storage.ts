@@ -1,8 +1,14 @@
-import { AppData, Project, Role, Task, TeamMember, UserAccount } from "./types";
-// گام ۱: آماده‌سازی اولیه و تعریف کلید صندوقچه
+import type {
+  AppData,
+  Project,
+  Role,
+  Task,
+  TeamMember,
+  UserAccount,
+} from "./types";
+
 const STORAGE_KEY = "team_task_manager_v1";
-// گام ۲: ساخت دیتای پیش‌فرض
-// داده‌های اولیه فقط زمانی ساخته می‌شوند که localStorage خالی یا نامعتبر باشد
+
 export function createSeedData(): AppData {
   const adminMember: TeamMember = {
     id: "member-1",
@@ -55,12 +61,11 @@ export function createSeedData(): AppData {
     dismissedReminderKeys: [],
   };
 }
-//گام ۳ :تمیزکننده‌های داده (Sanitize Functions)
-// چک می‌کنه نقش کاربر حتماً یا admin باشه یا member
+
 function isValidRole(value: unknown): value is Role {
   return value === "admin" || value === "member";
 }
-// اعضای تیم رو دونه‌دونه چک می‌کنه؛ فیلدهاش رو می‌سنجه و اگر نامعتبر باشن حذفشون می‌کنه
+
 function sanitizeMembers(raw: unknown): TeamMember[] {
   if (!Array.isArray(raw)) return [];
   const result: TeamMember[] = [];
@@ -85,7 +90,6 @@ function sanitizeMembers(raw: unknown): TeamMember[] {
   return result;
 }
 
-// حساب‌های کاربری رو می‌خونه، ایمیل‌ها رو کوچک و پاکسازی می‌کنه (trim و toLowerCase)
 function sanitizeUsers(raw: unknown): UserAccount[] {
   if (!Array.isArray(raw)) return [];
   const result: UserAccount[] = [];
@@ -111,7 +115,7 @@ function sanitizeUsers(raw: unknown): UserAccount[] {
   }
   return result;
 }
-// پروژه‌ها و تسک‌ها رو فیلتر می‌کنن تا مطمئن بشن عنوان، توضیحات، وضعیت‌ها (todo, in_progress, done) و اولویت‌ها دقیقا همون چیزایی هستن که برنامه انتظار داره.
+
 function sanitizeProjects(raw: unknown): Project[] {
   if (!Array.isArray(raw)) return [];
   return raw
@@ -131,7 +135,7 @@ function sanitizeProjects(raw: unknown): Project[] {
       createdAt: item.createdAt,
     }));
 }
-// پروژه‌ها و تسک‌ها رو فیلتر می‌کنن تا مطمئن بشن عنوان، توضیحات، وضعیت‌ها (todo, in_progress, done) و اولویت‌ها دقیقا همون چیزایی هستن که برنامه انتظار داره.
+
 function sanitizeTasks(raw: unknown): Task[] {
   if (!Array.isArray(raw)) return [];
   return raw.filter(
@@ -153,8 +157,6 @@ function sanitizeTasks(raw: unknown): Task[] {
   );
 }
 
-// اگر localStorage خالی باشد یا JSON خراب باشد، با خیال راحت به داده‌های اولیه بازمی‌گردیم
-// گام ۴: خواندن امن و هوشمند اطلاعات (loadAppData)
 export function loadAppData(): { data: AppData; recoveredFromError: boolean } {
   try {
     const rawText = window.localStorage.getItem(STORAGE_KEY);
@@ -187,7 +189,6 @@ export function loadAppData(): { data: AppData; recoveredFromError: boolean } {
         )
       : [];
 
-    // اگر ساختار اصلی ناقص باشد، مجموعه اولیه بازیابی می‌شود
     if (users.length === 0 || members.length === 0) {
       const seed = createSeedData();
       saveAppData(seed);
@@ -211,11 +212,11 @@ export function loadAppData(): { data: AppData; recoveredFromError: boolean } {
     return { data: seed, recoveredFromError: true };
   }
 }
-// گام ۵: ذخیره‌سازی مطمئن (saveAppData)
+
 export function saveAppData(data: AppData): void {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
   } catch {
-    // در صورت پر بودن یا محدودیت مرورگر، برنامه کرش نمی‌کند
+    // در صورت محدودیت مرورگر، خطای runtime ایجاد نمی‌شود
   }
 }
