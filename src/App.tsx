@@ -7,10 +7,19 @@ import {
   registerUser,
 } from "./auth";
 import { AuthPage } from "./components/AuthPage";
+import { ProjectDetailPage } from "./components/ProjectDetailPage";
 import { ProjectsPage } from "./components/ProjectsPage";
+import type { TaskDraft } from "./components/TaskFormModal";
 import { TeamPage } from "./components/TeamPage";
 import { loadAppData, saveAppData } from "./storage";
-import type { AppData, Project, Role, TeamMember } from "./types";
+import type {
+  AppData,
+  Project,
+  Role,
+  Task,
+  TaskStatus,
+  TeamMember,
+} from "./types";
 
 type ActiveSection = "projects" | "team" | "project_detail";
 
@@ -59,7 +68,6 @@ export function App() {
     setBannerMessage("از حساب کاربری خارج شدید.");
   }
 
-  // مدیریت اعضای تیم توسط مدیر؛ همگام با نام حساب کاربری متصل در صورت وجود
   function handleAddMember(name: string, role: Role) {
     if (activeMember?.role !== "admin") {
       return { ok: false, message: "فقط مدیر امکان افزودن عضو تیم را دارد." };
@@ -132,6 +140,90 @@ export function App() {
   function handleOpenProject(projectId: string) {
     setSelectedProjectId(projectId);
     setActiveSection("project_detail");
+  }
+
+  // ایجاد یا ویرایش تسک با حفظ ارتباط با پروژه و عضو مسئول
+  function handleSaveTask(
+    projectId: string,
+    draft: TaskDraft,
+    editingTaskId: string | null,
+  ) {
+    const memberExists = appData.members.some((m) => m.id === draft.assigneeId);
+    if (!memberExists) {
+      return { ok: false, message: "عضو مسئول انتخاب‌شده در تیم وجود ندارد." };
+    }
+
+    if (editingTaskId) {
+      setAppData((prev) => ({
+        ...prev,
+        tasks: prev.tasks.map((t) =>
+          t.id === editingTaskId
+            ? {
+                ...t,
+                title: draft.title,
+                description: draft.description,
+                priority: draft.priority,
+                status: draft.status,
+                dueDate: draft.dueDate,
+                assigneeId: draft.assigneeId,
+              }
+            : t,
+        ),
+      }));
+      setBannerMessage(`تسک «${draft.title}» ویرایش شد.`);
+      return { ok: true, message: "تسک ویرایش شد." };
+    }
+
+    const newTask: Task = {
+      id: `task-${Date.now()}`,
+      projectId,
+      title: draft.title,
+      description: draft.description,
+      priority: draft.priority,
+      status: draft.status,
+      dueDate: draft.dueDate,
+      assigneeId: draft.assigneeId,
+    };
+
+    setAppData((prev) => ({
+      ...prev,
+      tasks: [newTask, ...prev.tasks],
+    }));
+    setBannerMessage(`تسک جدید «${draft.title}» اضافه شد.`);
+    return { ok: true, message: "تسک اضافه شد." };
+  }
+
+  function handleChangeTaskStatus(taskId: string, nextStatus: TaskStatus) {
+    const target = appData.tasks.find((t) => t.id === taskId);
+    setAppData((prev) => ({
+      ...prev,
+      tasks: prev.tasks.map((t) =>
+        t.id === taskId ? { ...t, status: nextStatus } : t,
+      ),
+    }));
+    if (target) {
+      const label =
+        nextStatus === "todo"
+          ? "برای انجام (To Do)"
+          : nextStatus === "in_progress"
+            ? "در حال انجام"
+            : "انجام‌شده";
+      setBannerMessage(`وضعیت تسک «${target.title}» به «${label}» تغییر کرد.`);
+    }
+  }
+
+  function handleDeleteTask(taskId: string) {
+    const target = appData.tasks.find((t) => t.id === taskId);
+    setAppData((prev) => ({
+      ...prev,
+      tasks: prev.tasks.filter((t) => t.id !== taskId),
+      dismissedReminderKeys: prev.dismissedReminderKeys.filter(
+        (k) => !k.startsWith(`${taskId}:`),
+      ),
+    }));
+    if (target) {
+      setBannerMessage(`تسک «${target.title}» حذف شد.`);
+    }
   }
 
   if (!activeUser) {
@@ -242,30 +334,18 @@ export function App() {
         )}
 
         {activeSection === "project_detail" && (
-          <section className="border border-neutral-950 p-6 space-y-4">
-            <div className="flex items-center justify-between gap-4 border-b border-neutral-200 pb-4">
-              <div>
-                <h1 className="text-xl font-bold">
-                  {selectedProject ? selectedProject.title : "پروژه یافت نشد"}
-                </h1>
-                {selectedProject && (
-                  <p className="mt-1 text-sm text-neutral-600">
-                    تاریخ ایجاد: {selectedProject.createdAt}
-                  </p>
-                )}
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveSection("projects");
-                  setSelectedProjectId(null);
-                }}
-                className="border border-neutral-950 px-3.5 py-1.5 text-xs font-medium hover:bg-neutral-950 hover:text-white transition-colors cursor-pointer"
-              >
-                بازگشت به پروژه‌ها
-              </button>
-            </div>
-          </section>
+          <ProjectDetailPage
+            project={selectedProject}
+            tasks={appData.tasks}
+            members={appData.members}
+            onBackToProjects={() => {
+              setActiveSection("projects");
+              setSelectedProjectId(null);
+            }}
+            onSaveTask={handleSaveTask}
+            onChangeTaskStatus={handleChangeTaskStatus}
+            onDeleteTask={handleDeleteTask}
+          />
         )}
       </main>
     </div>
