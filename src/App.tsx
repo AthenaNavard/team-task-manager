@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   getActiveMember,
   getActiveUser,
@@ -9,8 +9,10 @@ import {
 import { AuthPage } from "./components/AuthPage";
 import { ProjectDetailPage } from "./components/ProjectDetailPage";
 import { ProjectsPage } from "./components/ProjectsPage";
+import { ReminderBanner } from "./components/ReminderBanner";
 import type { TaskDraft } from "./components/TaskFormModal";
 import { TeamPage } from "./components/TeamPage";
+import { buildReminderKey, getActiveReminders } from "./reminders";
 import { loadAppData, saveAppData } from "./storage";
 import type {
   AppData,
@@ -42,6 +44,22 @@ export function App() {
 
   const activeUser = getActiveUser(appData);
   const activeMember = getActiveMember(appData);
+
+  const activeReminders = useMemo(
+    () =>
+      getActiveReminders(
+        appData.tasks,
+        appData.projects,
+        appData.members,
+        appData.dismissedReminderKeys,
+      ),
+    [
+      appData.tasks,
+      appData.projects,
+      appData.members,
+      appData.dismissedReminderKeys,
+    ],
+  );
 
   function handleLogin(email: string, password: string) {
     const result = loginUser(appData, email, password);
@@ -142,7 +160,6 @@ export function App() {
     setActiveSection("project_detail");
   }
 
-  // ایجاد یا ویرایش تسک با حفظ ارتباط با پروژه و عضو مسئول
   function handleSaveTask(
     projectId: string,
     draft: TaskDraft,
@@ -154,6 +171,11 @@ export function App() {
     }
 
     if (editingTaskId) {
+      const previousTask = appData.tasks.find((t) => t.id === editingTaskId);
+      const oldReminderKey = previousTask
+        ? buildReminderKey(previousTask)
+        : null;
+
       setAppData((prev) => ({
         ...prev,
         tasks: prev.tasks.map((t) =>
@@ -169,6 +191,9 @@ export function App() {
               }
             : t,
         ),
+        dismissedReminderKeys: oldReminderKey
+          ? prev.dismissedReminderKeys.filter((k) => k !== oldReminderKey)
+          : prev.dismissedReminderKeys,
       }));
       setBannerMessage(`تسک «${draft.title}» ویرایش شد.`);
       return { ok: true, message: "تسک ویرایش شد." };
@@ -224,6 +249,25 @@ export function App() {
     if (target) {
       setBannerMessage(`تسک «${target.title}» حذف شد.`);
     }
+  }
+
+  function handleDismissReminder(reminderKey: string) {
+    setAppData((prev) => ({
+      ...prev,
+      dismissedReminderKeys: prev.dismissedReminderKeys.includes(reminderKey)
+        ? prev.dismissedReminderKeys
+        : [...prev.dismissedReminderKeys, reminderKey],
+    }));
+  }
+
+  function handleDismissAllReminders(reminderKeys: string[]) {
+    setAppData((prev) => {
+      const merged = new Set([...prev.dismissedReminderKeys, ...reminderKeys]);
+      return {
+        ...prev,
+        dismissedReminderKeys: Array.from(merged),
+      };
+    });
   }
 
   if (!activeUser) {
@@ -301,6 +345,13 @@ export function App() {
       </header>
 
       <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8">
+        <ReminderBanner
+          reminders={activeReminders}
+          onDismissReminder={handleDismissReminder}
+          onDismissAll={handleDismissAllReminders}
+          onOpenProject={handleOpenProject}
+        />
+
         {bannerMessage && (
           <div className="mb-6 flex items-center justify-between gap-4 border border-neutral-950 bg-neutral-100 px-4 py-3 text-sm">
             <span>{bannerMessage}</span>
