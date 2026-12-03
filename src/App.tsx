@@ -61,6 +61,11 @@ export function App() {
     ],
   );
 
+  function goToHome() {
+    setActiveSection("projects");
+    setSelectedProjectId(null);
+  }
+
   function handleLogin(email: string, password: string) {
     const result = loginUser(appData, email, password);
     setAppData(result.data);
@@ -276,6 +281,7 @@ export function App() {
         onLogin={handleLogin}
         onRegister={handleRegister}
         statusMessage={bannerMessage}
+        onDismissStatus={() => setBannerMessage(null)}
       />
     );
   }
@@ -285,26 +291,28 @@ export function App() {
     appData.projects.find((p) => p.id === selectedProjectId) ?? null;
 
   return (
-    <div className="min-h-screen bg-white text-neutral-950 flex flex-col">
-      <header className="border-b border-neutral-950 bg-white">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-6">
-            <span className="text-lg font-bold tracking-tight">
+    <div className="min-h-screen bg-neutral-50 text-neutral-950 flex flex-col">
+      <header className="sticky top-0 z-30 border-b border-neutral-950 bg-white/95 backdrop-blur-xs">
+        <div className="max-w-6xl mx-auto px-4 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-6 sm:gap-8">
+            <button
+              type="button"
+              onClick={goToHome}
+              title="بازگشت به صفحه اصلی پروژه‌ها"
+              className="text-lg sm:text-xl font-bold tracking-tight text-neutral-950 hover:opacity-70 transition-opacity cursor-pointer"
+            >
               میز کار تیمی
-            </span>
+            </button>
 
             <nav aria-label="ناوبری اصلی" className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => {
-                  setActiveSection("projects");
-                  setSelectedProjectId(null);
-                }}
-                className={`px-3 py-1.5 text-sm border transition-colors cursor-pointer ${
+                onClick={goToHome}
+                className={`px-3.5 py-1.5 text-sm font-medium border transition-colors cursor-pointer ${
                   activeSection === "projects" ||
                   activeSection === "project_detail"
                     ? "border-neutral-950 bg-neutral-950 text-white"
-                    : "border-neutral-300 bg-white text-neutral-950 hover:border-neutral-950"
+                    : "border-neutral-300 bg-white text-neutral-900 hover:border-neutral-950"
                 }`}
               >
                 پروژه‌ها
@@ -315,10 +323,10 @@ export function App() {
                   setActiveSection("team");
                   setSelectedProjectId(null);
                 }}
-                className={`px-3 py-1.5 text-sm border transition-colors cursor-pointer ${
+                className={`px-3.5 py-1.5 text-sm font-medium border transition-colors cursor-pointer ${
                   activeSection === "team"
                     ? "border-neutral-950 bg-neutral-950 text-white"
-                    : "border-neutral-300 bg-white text-neutral-950 hover:border-neutral-950"
+                    : "border-neutral-300 bg-white text-neutral-900 hover:border-neutral-950"
                 }`}
               >
                 اعضای تیم
@@ -326,17 +334,17 @@ export function App() {
             </nav>
           </div>
 
-          <div className="flex items-center gap-3 text-sm">
-            <div className="text-left sm:text-right">
-              <div className="font-medium text-neutral-950">
+          <div className="flex items-center gap-4 text-sm">
+            <div className="border-l border-neutral-200 pl-4 text-left sm:text-right">
+              <div className="font-semibold text-neutral-950 leading-snug">
                 {activeUser.name}
               </div>
-              <div className="text-xs text-neutral-600">{roleLabel}</div>
+              <div className="text-xs text-neutral-500">{roleLabel}</div>
             </div>
             <button
               type="button"
               onClick={handleLogout}
-              className="border border-neutral-950 px-3 py-1.5 text-xs font-medium text-neutral-950 hover:bg-neutral-950 hover:text-white transition-colors cursor-pointer"
+              className="border border-neutral-950 bg-white px-3.5 py-1.5 text-xs font-medium text-neutral-950 hover:bg-neutral-950 hover:text-white transition-colors cursor-pointer"
             >
               خروج
             </button>
@@ -344,7 +352,7 @@ export function App() {
         </div>
       </header>
 
-      <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8">
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-8 py-8 sm:py-10">
         <ReminderBanner
           reminders={activeReminders}
           onDismissReminder={handleDismissReminder}
@@ -353,12 +361,17 @@ export function App() {
         />
 
         {bannerMessage && (
-          <div className="mb-6 flex items-center justify-between gap-4 border border-neutral-950 bg-neutral-100 px-4 py-3 text-sm">
-            <span>{bannerMessage}</span>
+          <div
+            role="status"
+            className="mb-6 flex items-center justify-between gap-4 border border-neutral-950 bg-white px-4 py-3 text-sm shadow-[0_4px_16px_rgba(0,0,0,0.04)]"
+          >
+            <span className="font-medium text-neutral-950">
+              {bannerMessage}
+            </span>
             <button
               type="button"
               onClick={() => setBannerMessage(null)}
-              className="text-xs underline cursor-pointer"
+              className="border border-neutral-300 px-2.5 py-1 text-xs text-neutral-800 hover:border-neutral-950 hover:bg-neutral-950 hover:text-white transition-colors cursor-pointer"
             >
               بستن
             </button>
@@ -389,10 +402,7 @@ export function App() {
             project={selectedProject}
             tasks={appData.tasks}
             members={appData.members}
-            onBackToProjects={() => {
-              setActiveSection("projects");
-              setSelectedProjectId(null);
-            }}
+            onBackToProjects={goToHome}
             onSaveTask={handleSaveTask}
             onChangeTaskStatus={handleChangeTaskStatus}
             onDeleteTask={handleDeleteTask}

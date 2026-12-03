@@ -12,12 +12,14 @@ interface AuthPageProps {
     password: string,
   ) => { ok: boolean; message: string };
   statusMessage: string | null;
+  onDismissStatus: () => void;
 }
 
 export function AuthPage({
   onLogin,
   onRegister,
   statusMessage,
+  onDismissStatus,
 }: AuthPageProps) {
   const [mode, setMode] = useState<"login" | "register">("login");
   const [name, setName] = useState("");
@@ -80,7 +82,7 @@ export function AuthPage({
         <div
           role="tablist"
           aria-label="انتخاب حالت ورود یا ثبت‌نام"
-          className="grid grid-cols-2 border border-neutral-950 mb-6"
+          className="grid grid-cols-2 border border-neutral-950 bg-neutral-100 p-0.5 mb-6"
         >
           <button
             type="button"
@@ -93,7 +95,7 @@ export function AuthPage({
             className={`py-2.5 text-sm font-medium transition-colors cursor-pointer ${
               mode === "login"
                 ? "bg-neutral-950 text-white"
-                : "bg-white text-neutral-950 hover:bg-neutral-100"
+                : "bg-transparent text-neutral-800 hover:text-neutral-950"
             }`}
           >
             ورود به حساب
@@ -109,16 +111,27 @@ export function AuthPage({
             className={`py-2.5 text-sm font-medium transition-colors cursor-pointer ${
               mode === "register"
                 ? "bg-neutral-950 text-white"
-                : "bg-white text-neutral-950 hover:bg-neutral-100"
+                : "bg-transparent text-neutral-800 hover:text-neutral-950"
             }`}
           >
-            ثبت نام جدید
+            ثبت‌نام جدید
           </button>
         </div>
         {/*  Global status received from the parent*/}
         {statusMessage && (
-          <div className="mb-4 border border-neutral-950 bg-neutral-100 px-3.5 py-2.5 text-sm text-neutral-950">
-            {statusMessage}
+          <div
+            role="status"
+            className="mb-4 flex items-center justify-between gap-3 border border-neutral-950 bg-neutral-100 px-3.5 py-2.5 text-sm text-neutral-950"
+          >
+            <span>{statusMessage}</span>
+            <button
+              type="button"
+              onClick={onDismissStatus}
+              aria-label="بستن اعلان"
+              className="border border-neutral-400 bg-white px-2 py-0.5 text-xs font-medium text-neutral-900 hover:border-neutral-950 hover:bg-neutral-950 hover:text-white transition-colors shrink-0 cursor-pointer"
+            >
+              بستن
+            </button>
           </div>
         )}
         {/* Error Warning */}
