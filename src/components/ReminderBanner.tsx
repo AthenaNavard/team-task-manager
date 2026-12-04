@@ -1,12 +1,22 @@
 import type { DueReminderItem } from "../reminders";
 
+/**
+ * props ورودی بنر یادآور.
+ */
 interface ReminderBannerProps {
+  /** فهرست یادآورهای فعال. */
   reminders: DueReminderItem[];
+  /** بستن یک یادآور. */
   onDismissReminder: (reminderKey: string) => void;
+  /** بستن همه‌ی یادآورها. */
   onDismissAll: (reminderKeys: string[]) => void;
+  /** رفتن به صفحه‌ی پروژه‌ی مربوطه. */
   onOpenProject: (projectId: string) => void;
 }
 
+/**
+ * تبدیل «اختلاف روز» به متن فارسی قابل فهم.
+ */
 function formatDueText(daysDiff: number): string {
   if (daysDiff < 0) {
     return `${Math.abs(daysDiff)} روز از سررسید گذشته`;
@@ -20,12 +30,16 @@ function formatDueText(daysDiff: number): string {
   return "سررسید تا ۲ روز آینده (۲ روز مانده)";
 }
 
+/**
+ * کامپوننت بنر یادآورها.
+ */
 export function ReminderBanner({
   reminders,
   onDismissReminder,
   onDismissAll,
   onOpenProject,
 }: ReminderBannerProps) {
+  // اگر یادآوری‌ای نیست، چیزی نمایش نده.
   if (reminders.length === 0) return null;
 
   return (
@@ -33,6 +47,7 @@ export function ReminderBanner({
       aria-label="یادآوری مهلت انجام تسک‌ها"
       className="mb-6 border border-neutral-950 bg-neutral-50 text-neutral-950 p-4 sm:p-5 space-y-3"
     >
+      {/* سربرگ بنر + دکمه‌ی بستن همه */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 pb-3">
         <div>
           <h2 className="text-sm font-bold text-neutral-950">
@@ -53,6 +68,7 @@ export function ReminderBanner({
         </button>
       </div>
 
+      {/* فهرست یادآورها */}
       <ul className="divide-y divide-neutral-200">
         {reminders.map((item) => (
           <li

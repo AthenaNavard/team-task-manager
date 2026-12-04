@@ -1,11 +1,19 @@
 import { type FormEvent, useState } from "react";
 import type { Role, TeamMember, UserAccount } from "../types";
 
+/**
+ * props ورودی صفحه‌ی اعضای تیم.
+ */
 interface TeamPageProps {
+  /** همه‌ی اعضای تیم. */
   members: TeamMember[];
+  /** همه‌ی حساب‌های کاربری (برای نمایش ایمیل عضو متصل). */
   users: UserAccount[];
+  /** عضو متناظر با کاربر واردشده (برای تعیین دسترسی). */
   currentMember: TeamMember | null;
+  /** افزودن عضو جدید. */
   onAddMember: (name: string, role: Role) => { ok: boolean; message: string };
+  /** ویرایش نام و نقش عضو. */
   onUpdateMember: (
     memberId: string,
     name: string,
@@ -13,6 +21,9 @@ interface TeamPageProps {
   ) => { ok: boolean; message: string };
 }
 
+/**
+ * کامپوننت صفحه‌ی اعضای تیم.
+ */
 export function TeamPage({
   members,
   users,
@@ -20,17 +31,24 @@ export function TeamPage({
   onAddMember,
   onUpdateMember,
 }: TeamPageProps) {
+  /** آیا کاربر فعلی مدیر است؟ */
   const isAdmin = currentMember?.role === "admin";
 
+  /** state فرم افزودن عضو. */
   const [newName, setNewName] = useState("");
   const [newRole, setNewRole] = useState<Role>("member");
   const [formError, setFormError] = useState<string | null>(null);
 
+  /** state ویرایش درجا (inline) یک عضو. */
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editName, setEditName] = useState("");
   const [editRole, setEditRole] = useState<Role>("member");
   const [editError, setEditError] = useState<string | null>(null);
 
+  /**
+   * پردازش فرم افزودن عضو.
+   * قوانین: کاربر باید مدیر باشد و نام حداقل ۲ حرف داشته باشد.
+   */
   function handleAddSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setFormError(null);
@@ -55,6 +73,7 @@ export function TeamPage({
     setNewRole("member");
   }
 
+  /** شروع ویرایش یک عضو: مقدارهای فعلی در فرم قرار می‌گیرند. */
   function startEditing(member: TeamMember) {
     setEditingId(member.id);
     setEditName(member.name);
@@ -62,6 +81,10 @@ export function TeamPage({
     setEditError(null);
   }
 
+  /**
+   * ذخیره‌ی ویرایش عضو.
+   * قوانین: کاربر باید مدیر باشد و نام حداقل ۲ حرف داشته باشد.
+   */
   function handleSaveEdit(e: FormEvent<HTMLFormElement>, memberId: string) {
     e.preventDefault();
     setEditError(null);
@@ -85,6 +108,10 @@ export function TeamPage({
     setEditingId(null);
   }
 
+  /**
+   * ایمیل حساب متصل به یک عضو را پیدا می‌کند.
+   * اگر عضو حساب نداشته باشد، null برمی‌گرداند.
+   */
   function getLinkedUserEmail(member: TeamMember): string | null {
     const matched = users.find(
       (u) => u.id === member.userId || u.memberId === member.id,
@@ -94,6 +121,7 @@ export function TeamPage({
 
   return (
     <div className="space-y-8">
+      {/* سربرگ صفحه + شمارنده‌ی اعضا */}
       <div className="border-b border-neutral-950 pb-4 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">اعضای تیم</h1>
@@ -107,6 +135,7 @@ export function TeamPage({
         </div>
       </div>
 
+      {/* فرم افزودن عضو: فقط برای مدیر نمایش داده می‌شود */}
       {isAdmin ? (
         <section
           aria-label="افزودن عضو جدید"
@@ -178,6 +207,7 @@ export function TeamPage({
         </div>
       )}
 
+      {/* فهرست اعضا */}
       <section aria-label="فهرست اعضای تیم" className="space-y-3">
         <h2 className="text-base font-bold">فهرست اعضا</h2>
 
@@ -194,6 +224,7 @@ export function TeamPage({
               return (
                 <div key={member.id} className="p-4 sm:p-5 bg-white">
                   {isEditing ? (
+                    /* حالت ویرایش درجا */
                     <form
                       onSubmit={(e) => handleSaveEdit(e, member.id)}
                       className="space-y-3"
@@ -245,6 +276,7 @@ export function TeamPage({
                       </div>
                     </form>
                   ) : (
+                    /* حالت نمایش عادی عضو */
                     <div className="flex flex-wrap items-center justify-between gap-4">
                       <div className="space-y-1">
                         <div className="flex items-center gap-2.5">

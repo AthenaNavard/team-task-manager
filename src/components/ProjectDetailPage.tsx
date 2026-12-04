@@ -8,6 +8,9 @@ import type {
 } from "../types";
 import { TaskFormModal, type TaskDraft } from "./TaskFormModal";
 
+/**
+ * گزینه‌های فیلتر «بازه‌ی سررسید».
+ */
 type DueRangeFilter =
   | "all"
   | "overdue"
@@ -15,36 +18,57 @@ type DueRangeFilter =
   | "next_7_days"
   | "later";
 
+/**
+ * props ورودی صفحه‌ی جزئیات پروژه.
+ */
 interface ProjectDetailPageProps {
+  /** پروژه‌ی انتخاب‌شده؛ اگر پیدا نشود null است. */
   project: Project | null;
+  /** همه‌ی تسک‌ها (فیلتر بر اساس پروژه در همین کامپوننت انجام می‌شود). */
   tasks: Task[];
+  /** اعضای تیم برای نمایش مسئول و انتخاب در فرم. */
   members: TeamMember[];
+  /** بازگشت به فهرست پروژه‌ها. */
   onBackToProjects: () => void;
+  /** ذخیره‌ی تسک (ساخت یا ویرایش). */
   onSaveTask: (
     projectId: string,
     draft: TaskDraft,
     editingTaskId: string | null,
   ) => { ok: boolean; message: string };
+  /** تغییر وضعیت تسک. */
   onChangeTaskStatus: (taskId: string, nextStatus: TaskStatus) => void;
+  /** حذف تسک. */
   onDeleteTask: (taskId: string) => void;
 }
 
+/**
+ * «نقشه‌ی برچسب» اولویت‌ها: کد فنی → متن فارسی.
+ * استفاده از Record باعث می‌شود TypeScript مطمئن شود همه‌ی حالت‌ها پوشش داده
+ * شده‌اند.
+ */
 const PRIORITY_LABELS: Record<TaskPriority, string> = {
   low: "کم",
   medium: "متوسط",
   high: "زیاد",
 };
 
+/** «نقشه‌ی برچسب» وضعیت‌ها: کد فنی → متن فارسی. */
 const STATUS_LABELS: Record<TaskStatus, string> = {
   todo: "برای انجام (To Do)",
   in_progress: "در حال انجام",
   done: "انجام‌شده",
 };
 
+/** تاریخ امروز به قالب ISO کوتاه. */
 function getTodayIsoDate(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
+/**
+ * اختلاف روز بین سررسید و امروز (برای فیلتر بازه‌ی زمانی و برچسب عقب‌افتادگی).
+ * null یعنی تاریخ خالی یا نامعتبر.
+ */
 function diffDaysFromToday(dueDate: string): number | null {
   if (!dueDate) return null;
   const todayStr = getTodayIsoDate();
@@ -54,6 +78,9 @@ function diffDaysFromToday(dueDate: string): number | null {
   return Math.round((dueMs - todayMs) / (1000 * 60 * 60 * 24));
 }
 
+/**
+ * کامپوننت صفحه‌ی جزئیات پروژه.
+ */
 export function ProjectDetailPage({
   project,
   tasks,
@@ -63,6 +90,7 @@ export function ProjectDetailPage({
   onChangeTaskStatus,
   onDeleteTask,
 }: ProjectDetailPageProps) {
+  /** state فیلترها؛ "all" یعنی بدون فیلتر. */
   const [searchTitle, setSearchTitle] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | TaskStatus>("all");
   const [priorityFilter, setPriorityFilter] = useState<"all" | TaskPriority>(
@@ -71,34 +99,48 @@ export function ProjectDetailPage({
   const [assigneeFilter, setAssigneeFilter] = useState<string>("all");
   const [dueRangeFilter, setDueRangeFilter] = useState<DueRangeFilter>("all");
 
+  /** state کنترل مودال تسک. */
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
 
+  /**
+   * تسک‌های همین پروژه.
+   * useMemo باعث می‌شود فقط با تغییر tasks یا project دوباره محاسبه شود.
+   */
   const projectTasks = useMemo(() => {
     if (!project) return [];
     return tasks.filter((t) => t.projectId === project.id);
   }, [tasks, project]);
 
+  /**
+   * اعمال هم‌زمان همه‌ی فیلترها روی تسک‌های پروژه.
+   * هر شرطی که برقرار نباشد، تسک حذف می‌شود (منطق AND).
+   */
   const filteredTasks = useMemo(() => {
     const query = searchTitle.trim().toLowerCase();
 
     return projectTasks.filter((task) => {
+      // ۱) جست‌وجوی عنوان (بی‌توجه به بزرگی/کوچکی حروف)
       if (query && !task.title.toLowerCase().includes(query)) {
         return false;
       }
 
+      // ۲) فیلتر وضعیت
       if (statusFilter !== "all" && task.status !== statusFilter) {
         return false;
       }
 
+      // ۳) فیلتر اولویت
       if (priorityFilter !== "all" && task.priority !== priorityFilter) {
         return false;
       }
 
+      // ۴) فیلتر عضو مسئول
       if (assigneeFilter !== "all" && task.assigneeId !== assigneeFilter) {
         return false;
       }
 
+      // ۵) فیلتر بازه‌ی سررسید
       if (dueRangeFilter !== "all") {
         const days = diffDaysFromToday(task.dueDate);
         if (days === null) return false;
@@ -131,6 +173,7 @@ export function ProjectDetailPage({
     dueRangeFilter,
   ]);
 
+  /** آیا حداقل یک فیلتر فعال است؟ (برای نمایش دکمه‌ی پاک‌کردن) */
   const hasActiveFilter =
     searchTitle.trim().length > 0 ||
     statusFilter !== "all" ||
@@ -138,6 +181,7 @@ export function ProjectDetailPage({
     assigneeFilter !== "all" ||
     dueRangeFilter !== "all";
 
+  /** بازگرداندن همه‌ی فیلترها به حالت اولیه. */
   function clearAllFilters() {
     setSearchTitle("");
     setStatusFilter("all");
@@ -146,10 +190,12 @@ export function ProjectDetailPage({
     setDueRangeFilter("all");
   }
 
+  /** نام عضو مسئول را از شناسه پیدا می‌کند (با مقدار پیش‌فرض برای حذف‌شده‌ها). */
   function getMemberName(assigneeId: string): string {
     return members.find((m) => m.id === assigneeId)?.name ?? "نامشخص (حذف‌شده)";
   }
 
+  // حالت خطا: پروژه پیدا نشده است.
   if (!project) {
     return (
       <section className="border border-neutral-950 p-6 space-y-4">
@@ -170,6 +216,7 @@ export function ProjectDetailPage({
 
   return (
     <div className="space-y-6">
+      {/* سربرگ پروژه: عنوان، توضیح، تاریخ و دکمه‌ی افزودن تسک */}
       <div className="border-b border-neutral-950 pb-4 flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-1">
           <button
@@ -358,6 +405,7 @@ export function ProjectDetailPage({
           <div className="border border-neutral-950 divide-y divide-neutral-200 bg-white">
             {filteredTasks.map((task) => {
               const daysLeft = diffDaysFromToday(task.dueDate);
+              // برچسب «سررسیدگذشته» فقط برای تسک‌های انجام‌نشده.
               const isOverdueUnfinished =
                 daysLeft !== null && daysLeft < 0 && task.status !== "done";
 
@@ -456,6 +504,11 @@ export function ProjectDetailPage({
         )}
       </section>
 
+      {/*
+        مودال تسک.
+        key باعث می‌شود با باز شدن برای «تسک جدید» یا «تسک دیگر» state داخلی
+        مودال از نو ساخته شود و مقدارهای قبلی باقی نماند.
+      */}
       <TaskFormModal
         key={
           isModalOpen ? (editingTask?.id ?? "new-task") : "closed-task-modal"

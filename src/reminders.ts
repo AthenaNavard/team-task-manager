@@ -9,6 +9,11 @@ export interface DueReminderItem {
   category: "due_soon" | "overdue";
 }
 
+/**
+ * تاریخ امروز به قالب ISO کوتاه (YYYY-MM-DD).
+ * از toISOString استفاده می‌کنیم تا خروجی مستقل از منطقه‌ی زمانی محلی و
+ * قابل مقایسه‌ی رشته‌ای باشد.
+ */
 export function getTodayIsoDate(): string {
   return new Date().toISOString().slice(0, 10);
 }
@@ -26,7 +31,17 @@ export function getDaysDifferenceFromToday(dueDate: string): number | null {
 export function buildReminderKey(task: Task): string {
   return `${task.id}:${task.dueDate}`;
 }
-
+/**
+ * تولید فهرست یادآورهای فعال.
+ *
+ * ورودی‌ها:
+ *   tasks        : همه‌ی تسک‌ها
+ *   projects     : برای پیدا کردن عنوان پروژه
+ *   members      : برای پیدا کردن نام مسئول
+ *   dismissedKeys: کلید یادآورهایی که کاربر قبلاً بسته است
+ *
+ * خروجی مرتب‌شده است: ابتدا عقب‌افتاده‌ترین‌ها (daysDiff کوچک‌تر/منفی‌تر).
+ */
 // معیار «نزدیک به سررسید»: تسک‌های انجام‌نشده با سررسید امروز یا تا ۲ روز آینده (0 تا 2 روز)
 // همچنین تسک‌های انجام‌نشده سررسیدگذشته نیز به تفکیک شناسایی می‌شوند
 export function getActiveReminders(

@@ -1,34 +1,51 @@
 import { type FormEvent, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 
+/**
+ * props ورودی صفحه‌ی احراز هویت.
+ */
 interface AuthPageProps {
+  /** تابع ورود؛ خروجی آن موفقیت/پیام خطا را مشخص می‌کند. */
   onLogin: (
     email: string,
     password: string,
   ) => { ok: boolean; message: string };
+  /** تابع ثبت‌نام؛ خروجی آن موفقیت/پیام خطا را مشخص می‌کند. */
   onRegister: (
     name: string,
     email: string,
     password: string,
   ) => { ok: boolean; message: string };
+  /** پیام وضعیت عمومی که از والد (App) می‌آید. */
   statusMessage: string | null;
   onDismissStatus: () => void;
 }
 
+/**
+ * کامپوننت صفحه‌ی ورود/ثبت‌نام.
+ */
 export function AuthPage({
   onLogin,
   onRegister,
   statusMessage,
   onDismissStatus,
 }: AuthPageProps) {
+  /** حالت فرم: ورود یا ثبت‌نام. */
   const [mode, setMode] = useState<"login" | "register">("login");
+  /** مقادیر فیلدهای فرم. */
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  /** پیام خطای اعتبارسنجی/عملیات. */
   const [errorText, setErrorText] = useState<string | null>(null);
+  /** آیا رمز عبور به‌صورت متن ساده نمایش داده شود؟ */
   const [showPassword, setShowPassword] = useState(false);
 
-  //   =====
+  /**
+   * پردازش ارسال فرم.
+   * ابتدا اعتبارسنجی‌های ساده انجام می‌شود، سپس تابع مناسب (ورود/ثبت‌نام)
+   * فراخوانی می‌شود و در صورت خطا، پیام آن نمایش داده می‌شود.
+   */
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setErrorText(null);
@@ -58,18 +75,22 @@ export function AuthPage({
       }
     }
   }
+
+  /**
+   * پر کردن خودکار فرم با حساب نمونه‌ی مدیر، برای تست سریع برنامه.
+   */
   function fillDemoAdmin() {
     setMode("login");
     setEmail("sara@example.com");
     setPassword("123456");
     setErrorText(null);
   }
-  //   =====
+
   return (
     <main className="min-h-screen bg-neutral-50 text-neutral-950 flex flex-col justify-between px-4 py-8 sm:px-8">
-      {/*  */}
+      {/* کارت اصلی فرم */}
       <div className="max-w-md w-full mx-auto my-auto border border-neutral-950 bg-white p-6 sm:p-8 shadow-sm">
-        {/* header */}
+        {/* سربرگ: عنوان و توضیح کوتاه برنامه */}
         <div className="border-b border-neutral-200 pb-5 mb-6">
           <h1 className="text-2xl font-bold tracking-tight text-neutral-950">
             میز کار تیمی
@@ -78,7 +99,8 @@ export function AuthPage({
             پروژه ها،اعضای تیم و وظایف روزانه را در یک فضای ساده مدیریت کنید.
           </p>
         </div>
-        {/* buttons */}
+
+        {/* تب‌های انتخاب حالت ورود یا ثبت‌نام */}
         <div
           role="tablist"
           aria-label="انتخاب حالت ورود یا ثبت‌نام"
@@ -114,10 +136,11 @@ export function AuthPage({
                 : "bg-transparent text-neutral-800 hover:text-neutral-950"
             }`}
           >
-            ثبت‌نام جدید
+            ثبت نام جدید
           </button>
         </div>
-        {/*  Global status received from the parent*/}
+
+        {/* پیام وضعیت عمومی که از والد می‌آید */}
         {statusMessage && (
           <div
             role="status"
@@ -134,7 +157,8 @@ export function AuthPage({
             </button>
           </div>
         )}
-        {/* Error Warning */}
+
+        {/* هشدار خطای فرم */}
         {errorText && (
           <div
             role="alert"
@@ -143,10 +167,9 @@ export function AuthPage({
             {errorText}
           </div>
         )}
-        {/* form */}
+
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-          {/* name input*/}
-          {/* Displayed only in registration mode  */}
+          {/* فیلد نام: فقط در حالت ثبت‌نام نمایش داده می‌شود */}
           {mode === "register" && (
             <div>
               <label
@@ -166,7 +189,7 @@ export function AuthPage({
             </div>
           )}
 
-          {/* email input */}
+          {/* فیلد ایمیل: dir=ltr چون ایمیل همیشه چپ‌به‌راست است */}
           <div>
             <label
               htmlFor="auth-email"
@@ -184,8 +207,8 @@ export function AuthPage({
               className="w-full border border-neutral-400 bg-white px-3 py-2 text-sm text-neutral-950 placeholder:text-neutral-400 focus:border-neutral-950 focus:outline-none"
             />
           </div>
-          {/* password input */}
-          {/* فیلد رمز عبور همراه با دکمه تغییر وضعیت نمایش/پنهان‌سازی */}
+
+          {/* فیلد رمز عبور همراه با دکمه‌ی نمایش/پنهان‌سازی */}
           <div>
             <label
               htmlFor="auth-password"
@@ -205,7 +228,7 @@ export function AuthPage({
                 className="w-full border border-neutral-400 bg-white px-3 py-2 pl-10 text-sm text-neutral-950 placeholder:text-neutral-400 focus:border-neutral-950 focus:outline-none"
               />
 
-              {/* دکمه چشم: تغییر نوع اینپوت بین text و password */}
+              {/* دکمه‌ی چشم: نوع اینپوت را بین text و password تغییر می‌دهد */}
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
@@ -225,7 +248,7 @@ export function AuthPage({
             </div>
           </div>
 
-          {/* submit button */}
+          {/* دکمه‌ی ارسال فرم */}
           <button
             type="submit"
             className="w-full border border-neutral-950 bg-neutral-950 text-white py-2.5 text-sm font-medium hover:bg-neutral-800 transition-colors cursor-pointer"
@@ -233,7 +256,8 @@ export function AuthPage({
             {mode === "login" ? "ورود" : "ساخت حساب و ورود"}
           </button>
         </form>
-        {/* Demo Account */}
+
+        {/* حساب نمونه‌ی مدیر برای تست سریع */}
         <div className="mt-5 pt-4 border-t border-neutral-200 flex items-center justify-between gap-2 text-xs text-neutral-600">
           <span>حساب نمونه مدیر: sara@example.com</span>
           <button
@@ -244,7 +268,6 @@ export function AuthPage({
             پر کردن خودکار
           </button>
         </div>
-        {/* === */}
       </div>
     </main>
   );

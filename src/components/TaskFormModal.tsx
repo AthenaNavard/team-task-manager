@@ -1,6 +1,10 @@
 import { type FormEvent, useState } from "react";
 import type { Task, TaskPriority, TaskStatus, TeamMember } from "../types";
 
+/**
+ * «پیش‌نویس» تسک که فرم به والد تحویل می‌دهد.
+ * شناسه و projectId اینجا نیستند، چون والد آن‌ها را تعیین می‌کند.
+ */
 export interface TaskDraft {
   title: string;
   description: string;
@@ -10,17 +14,28 @@ export interface TaskDraft {
   assigneeId: string;
 }
 
+/**
+ * props ورودی مودال تسک.
+ */
 interface TaskFormModalProps {
+  /** آیا مودال باز است؟ */
   isOpen: boolean;
+  /** اعضای تیم برای انتخاب مسئول. */
   members: TeamMember[];
+  /** اگر ویرایش است، تسک فعلی؛ اگر ساخت جدید است، null. */
   initialTask: Task | null;
+  /** بستن مودال. */
   onClose: () => void;
+  /** ذخیره‌ی پیش‌نویس؛ خروجی موفقیت/پیام خطا را می‌دهد. */
   onSave: (
     draft: TaskDraft,
     editingTaskId: string | null,
   ) => { ok: boolean; message: string };
 }
 
+/**
+ * کامپوننت مودال فرم تسک.
+ */
 export function TaskFormModal({
   isOpen,
   members,
@@ -28,9 +43,15 @@ export function TaskFormModal({
   onClose,
   onSave,
 }: TaskFormModalProps) {
+  /**
+   * مقدارهای پیش‌فرض:
+   *   - سررسید = امروز
+   *   - مسئول = اولین عضو تیم
+   */
   const defaultDueDate = new Date().toISOString().slice(0, 10);
   const defaultAssigneeId = members[0]?.id ?? "";
 
+  /** state فیلدهای فرم؛ در حالت ویرایش از تسک فعلی مقدار می‌گیرند. */
   const [title, setTitle] = useState(initialTask?.title ?? "");
   const [description, setDescription] = useState(
     initialTask?.description ?? "",
@@ -49,8 +70,14 @@ export function TaskFormModal({
   );
   const [errorText, setErrorText] = useState<string | null>(null);
 
+  // اگر مودال بسته باشد، هیچ چیزی رندر نمی‌شود.
   if (!isOpen) return null;
 
+  /**
+   * پردازش ارسال فرم.
+   * قوانین: عنوان حداقل ۲ حرف، سررسید الزامی، مسئول الزامی.
+   * در صورت موفقیت، مودال بسته می‌شود.
+   */
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setErrorText(null);
@@ -98,6 +125,7 @@ export function TaskFormModal({
       className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
     >
       <div className="w-full max-w-lg border border-neutral-950 bg-white text-neutral-950 p-6 max-h-[90vh] overflow-y-auto">
+        {/* سربرگ مودال: عنوان + دکمه‌ی بستن */}
         <div className="border-b border-neutral-200 pb-4 mb-5 flex items-center justify-between gap-3">
           <h2 id="task-modal-title" className="text-lg font-bold">
             {initialTask ? "ویرایش تسک" : "ایجاد تسک جدید"}
@@ -121,6 +149,7 @@ export function TaskFormModal({
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+          {/* عنوان تسک */}
           <div>
             <label
               htmlFor="task-title"
@@ -138,6 +167,7 @@ export function TaskFormModal({
             />
           </div>
 
+          {/* توضیح تسک */}
           <div>
             <label
               htmlFor="task-description"
@@ -155,6 +185,7 @@ export function TaskFormModal({
             />
           </div>
 
+          {/* اولویت و وضعیت */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label
@@ -195,6 +226,7 @@ export function TaskFormModal({
             </div>
           </div>
 
+          {/* سررسید و مسئول */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label
@@ -240,6 +272,7 @@ export function TaskFormModal({
             </div>
           </div>
 
+          {/* دکمه‌های انصراف و ثبت */}
           <div className="pt-3 border-t border-neutral-200 flex items-center justify-end gap-2.5">
             <button
               type="button"

@@ -9,6 +9,11 @@ import type {
 
 const STORAGE_KEY = "team_task_manager_v1";
 
+/**
+ * ساخت «داده‌ی نمونه‌ی اولیه» برای اولین اجرای برنامه.
+ * شامل یک مدیر نمونه، یک عضو، یک پروژه و یک تسک است تا کاربر
+ * بلافاصله چیزی برای دیدن داشته باشد.
+ */
 export function createSeedData(): AppData {
   const adminMember: TeamMember = {
     id: "member-1",
@@ -61,11 +66,18 @@ export function createSeedData(): AppData {
     dismissedReminderKeys: [],
   };
 }
-
+/**
+ * بررسی می‌کند که یک مقدار نامشخص، نقش معتبر تیم باشد یا نه.
+ * (Type Guard: بعد از این تابع، TypeScript نوع را Role می‌داند.)
+ */
 function isValidRole(value: unknown): value is Role {
   return value === "admin" || value === "member";
 }
-
+/**
+ * پاک‌سازی فهرست اعضای تیم خوانده‌شده از localStorage.
+ * هر ردیف نامعتبر (بدون شناسه/نام/نقش صحیح) حذف می‌شود تا
+ * داده‌ی خراب وارد state برنامه نشود.
+ */
 function sanitizeMembers(raw: unknown): TeamMember[] {
   if (!Array.isArray(raw)) return [];
   const result: TeamMember[] = [];
@@ -89,7 +101,10 @@ function sanitizeMembers(raw: unknown): TeamMember[] {
   }
   return result;
 }
-
+/**
+ * پاک‌سازی فهرست حساب‌های کاربری.
+ * ایمیل همیشه به حروف کوچک تبدیل می‌شود تا مقایسه‌ی ورود دقیق باشد.
+ */
 function sanitizeUsers(raw: unknown): UserAccount[] {
   if (!Array.isArray(raw)) return [];
   const result: UserAccount[] = [];
@@ -115,7 +130,10 @@ function sanitizeUsers(raw: unknown): UserAccount[] {
   }
   return result;
 }
-
+/**
+ * پاک‌سازی فهرست پروژه‌ها.
+ * فقط آبجکت‌هایی که همه‌ی فیلدهای لازم را دارند نگه داشته می‌شوند.
+ */
 function sanitizeProjects(raw: unknown): Project[] {
   if (!Array.isArray(raw)) return [];
   return raw
@@ -135,7 +153,10 @@ function sanitizeProjects(raw: unknown): Project[] {
       createdAt: item.createdAt,
     }));
 }
-
+/**
+ * پاک‌سازی فهرست تسک‌ها.
+ * علاوه بر نوع فیلدها، مقدار اولویت و وضعیت هم باید در مجموعه‌ی مجاز باشد.
+ */
 function sanitizeTasks(raw: unknown): Task[] {
   if (!Array.isArray(raw)) return [];
   return raw.filter(
@@ -156,7 +177,17 @@ function sanitizeTasks(raw: unknown): Task[] {
       typeof item.assigneeId === "string",
   );
 }
-
+/**
+ * خواندن داده‌ی برنامه از localStorage.
+ *
+ * سناریوها:
+ *   ۱) داده‌ای وجود ندارد  → داده‌ی نمونه ساخته و ذخیره می‌شود.
+ *   ۲) داده خراب/نامعتبر است → داده‌ی نمونه جایگزین می‌شود و
+ *      recoveredFromError = true برمی‌گردد تا به کاربر اطلاع داده شود.
+ *   ۳) داده سالم است        → پاک‌سازی‌شده برگردانده می‌شود.
+ *
+ * currentUserId فقط وقتی پذیرفته می‌شود که کاربرش واقعاً وجود داشته باشد.
+ */
 export function loadAppData(): { data: AppData; recoveredFromError: boolean } {
   try {
     const rawText = window.localStorage.getItem(STORAGE_KEY);
@@ -212,11 +243,15 @@ export function loadAppData(): { data: AppData; recoveredFromError: boolean } {
     return { data: seed, recoveredFromError: true };
   }
 }
-
+/**
+ * ذخیره‌ی کل داده‌ی برنامه در localStorage.
+ * خطای احتمالی (مثلاً محدودیت حجم یا حالت خصوصی مرورگر) بی‌صدا نادیده
+ * گرفته می‌شود تا تجربه‌ی کاربر قطع نشود.
+ */
 export function saveAppData(data: AppData): void {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
   } catch {
-    // در صورت محدودیت مرورگر، خطای runtime ایجاد نمی‌شود
+    // در صورت محدودیت مرورگر، خطای runtime ایجاد نمی‌شود.
   }
 }
