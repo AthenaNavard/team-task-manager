@@ -157,9 +157,17 @@ export function ProjectsPage({
         {formError && (
           <div
             role="alert"
-            className="mb-4 border border-neutral-950 bg-neutral-950 text-white px-3.5 py-2.5 text-sm"
+            className="mb-4 w-full border border-neutral-950 bg-neutral-950 text-white px-3.5 py-2.5 text-sm flex items-center justify-between gap-6"
           >
-            {formError}
+            <span>{formError}</span>
+            <button
+              type="button"
+              onClick={() => setFormError(null)}
+              aria-label="بستن پیام خطا"
+              className=" border border-white/40 px-2.5 py-0.5 text-xs font-medium hover:bg-white hover:text-neutral-950 transition-colors cursor-pointer shrink-0"
+            >
+              بستن
+            </button>
           </div>
         )}
 
