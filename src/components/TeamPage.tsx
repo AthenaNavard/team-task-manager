@@ -1,5 +1,7 @@
 import { type FormEvent, useState } from "react";
 import type { Role, TeamMember, UserAccount } from "../types";
+import { motion } from "motion/react";
+import { fadeUpItem, staggerContainer } from "../motion";
 
 /**
  * props ورودی صفحه‌ی اعضای تیم.
@@ -120,7 +122,12 @@ export function TeamPage({
   }
 
   return (
-    <div className="space-y-8">
+    <motion.div
+      variants={staggerContainer}
+      initial="hidden"
+      animate="visible"
+      className="space-y-8"
+    >
       {/* سربرگ صفحه + شمارنده‌ی اعضا */}
       <div className="border-b border-neutral-950 pb-4 flex flex-wrap items-end justify-between gap-4">
         <div>
@@ -222,7 +229,11 @@ export function TeamPage({
               const isEditing = editingId === member.id;
 
               return (
-                <div key={member.id} className="p-4 sm:p-5 bg-white">
+                <motion.div
+                  variants={fadeUpItem}
+                  key={member.id}
+                  className="p-4 sm:p-5 bg-white"
+                >
                   {isEditing ? (
                     /* حالت ویرایش درجا */
                     <form
@@ -311,12 +322,12 @@ export function TeamPage({
                       )}
                     </div>
                   )}
-                </div>
+                </motion.div>
               );
             })}
           </div>
         )}
       </section>
-    </div>
+    </motion.div>
   );
 }

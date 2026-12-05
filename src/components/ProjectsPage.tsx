@@ -13,6 +13,8 @@
 // ============================================================================
 
 import { type FormEvent, useState } from "react";
+import { motion } from "motion/react";
+import { fadeUpItem, staggerContainer } from "../motion";
 import type { Project, Task } from "../types";
 
 // ============================================================================
@@ -120,7 +122,12 @@ export function ProjectsPage({
   // ۴) رندر
   // ==========================================================================
   return (
-    <div className="space-y-8">
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.45, ease: "easeOut" }}
+      className="space-y-8"
+    >
       {/* ----------------------------------------------------------------
           سربرگ صفحه: عنوان، توضیح و شمارنده‌ی پروژه‌ها
          ---------------------------------------------------------------- */}
@@ -236,7 +243,12 @@ export function ProjectsPage({
             کنید.
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <motion.div
+            variants={staggerContainer}
+            initial="hidden"
+            animate="visible"
+            className="grid grid-cols-1 md:grid-cols-2 gap-4"
+          >
             {projects.map((project) => {
               // --- محاسبه‌ی آمار تسک‌های این پروژه
               const projectTasks = tasks.filter(
@@ -261,7 +273,8 @@ export function ProjectsPage({
                   : Math.round((inProgressCount / totalCount) * 100);
 
               return (
-                <article
+                <motion.article
+                  variants={fadeUpItem}
                   key={project.id}
                   className="border border-neutral-950 p-5 bg-white flex flex-col justify-between gap-5"
                 >
@@ -333,12 +346,12 @@ export function ProjectsPage({
                       </button>
                     </div>
                   </div>
-                </article>
+                </motion.article>
               );
             })}
-          </div>
+          </motion.div>
         )}
       </section>
-    </div>
+    </motion.div>
   );
 }

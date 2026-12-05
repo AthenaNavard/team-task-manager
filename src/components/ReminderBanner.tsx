@@ -1,4 +1,6 @@
 import type { DueReminderItem } from "../reminders";
+import { motion } from "motion/react";
+import { fadeUpItem, staggerContainer } from "../motion";
 
 /**
  * props ورودی بنر یادآور.
@@ -69,9 +71,15 @@ export function ReminderBanner({
       </div>
 
       {/* فهرست یادآورها */}
-      <ul className="divide-y divide-neutral-200">
+      <motion.ul
+        variants={staggerContainer}
+        initial="hidden"
+        animate="visible"
+        className="divide-y divide-neutral-200"
+      >
         {reminders.map((item) => (
-          <li
+          <motion.li
+            variants={fadeUpItem}
             key={item.key}
             className="py-3 first:pt-1 last:pb-1 flex flex-wrap items-center justify-between gap-3"
           >
@@ -115,9 +123,9 @@ export function ReminderBanner({
                 بستن
               </button>
             </div>
-          </li>
+          </motion.li>
         ))}
-      </ul>
+      </motion.ul>
     </section>
   );
 }

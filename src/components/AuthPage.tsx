@@ -1,5 +1,6 @@
 import { type FormEvent, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
+import { motion } from "motion/react";
 
 /**
  * props ورودی صفحه‌ی احراز هویت.
@@ -89,7 +90,12 @@ export function AuthPage({
   return (
     <main className="min-h-screen bg-neutral-50 text-neutral-950 flex flex-col justify-between px-4 py-8 sm:px-8">
       {/* کارت اصلی فرم */}
-      <div className="max-w-md w-full mx-auto my-auto border border-neutral-950 bg-white p-6 sm:p-8 shadow-sm">
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, ease: "easeOut" }}
+        className="max-w-md w-full mx-auto my-auto border border-neutral-950 bg-white p-6 sm:p-8 shadow-sm"
+      >
         {/* سربرگ: عنوان و توضیح کوتاه برنامه */}
         <div className="border-b border-neutral-200 pb-5 mb-6">
           <h1 className="text-2xl font-bold tracking-tight text-neutral-950">
@@ -268,7 +274,7 @@ export function AuthPage({
             پر کردن خودکار
           </button>
         </div>
-      </div>
+      </motion.div>
     </main>
   );
 }

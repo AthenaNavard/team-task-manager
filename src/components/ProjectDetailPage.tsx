@@ -7,7 +7,8 @@ import type {
   TeamMember,
 } from "../types";
 import { TaskFormModal, type TaskDraft } from "./TaskFormModal";
-
+import { motion } from "motion/react";
+import { staggerContainer, fadeUpItem } from "../motion";
 /**
  * گزینه‌های فیلتر «بازه‌ی سررسید».
  */
@@ -402,7 +403,12 @@ export function ProjectDetailPage({
             </button>
           </div>
         ) : (
-          <div className="border border-neutral-950 divide-y divide-neutral-200 bg-white">
+          <motion.div
+            variants={staggerContainer}
+            initial="hidden"
+            animate="visible"
+            className="border border-neutral-950 divide-y divide-neutral-200 bg-white"
+          >
             {filteredTasks.map((task) => {
               const daysLeft = diffDaysFromToday(task.dueDate);
               // برچسب «سررسیدگذشته» فقط برای تسک‌های انجام‌نشده.
@@ -410,7 +416,11 @@ export function ProjectDetailPage({
                 daysLeft !== null && daysLeft < 0 && task.status !== "done";
 
               return (
-                <article key={task.id} className="p-4 sm:p-5 space-y-3">
+                <motion.article
+                  variants={fadeUpItem}
+                  key={task.id}
+                  className="p-4 sm:p-5 space-y-3"
+                >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
@@ -497,10 +507,10 @@ export function ProjectDetailPage({
                       </select>
                     </div>
                   </div>
-                </article>
+                </motion.article>
               );
             })}
-          </div>
+          </motion.div>
         )}
       </section>
 
