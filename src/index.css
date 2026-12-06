@@ -1,1 +1,21 @@
 @import "tailwindcss";
+
+@font-face {
+    font-family: "Vazir";
+    src: url("../public/fonts/Vazir.ttf") format('truetype');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Vazir";
+    src: url("../public/fonts/Vazir.woff2") format("woff2");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+@theme {
+    --font-sans: "Vazir", ui-sans-serif, system-ui, sans-serif;
+}

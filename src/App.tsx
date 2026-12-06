@@ -115,10 +115,13 @@ function WorkspaceApp() {
   // ۷) اگر کاربر وارد نشده، فقط صفحه‌ی احراز هویت را رندر کن
   if (!activeUser) {
     return (
-      <AuthPageWrapper
-        statusMessage={bannerMessage}
-        onDismissStatus={() => setBannerMessage(null)}
-      />
+      <AppDataContext.Provider value={contextValue}>
+        <AuthPageWithActions
+          statusMessage={bannerMessage}
+          onDismissStatus={() => setBannerMessage(null)}
+          onAuthSuccess={() => navigate("/", { replace: true })}
+        />
+      </AppDataContext.Provider>
     );
   }
 
@@ -144,52 +147,41 @@ function WorkspaceApp() {
 // AuthPageWrapper: Provider موقت برای صفحه‌ی احراز هویت
 // ----------------------------------------------------------------------------
 
-function AuthPageWrapper({
-  statusMessage,
-  onDismissStatus,
-}: {
-  statusMessage: string | null;
-  onDismissStatus: () => void;
-}) {
-  const [appData, setAppData] = useState<AppData>(() => loadAppData().data);
-  const [bannerMessage, setBannerMessage] = useState<string | null>(
-    statusMessage,
-  );
-
-  useEffect(() => {
-    saveAppData(appData);
-  }, [appData]);
-
-  const contextValue = useMemo<AppDataContextValue>(
-    () => ({ appData, setAppData, setBannerMessage }),
-    [appData],
-  );
-
-  return (
-    <AppDataContext.Provider value={contextValue}>
-      <AuthPageWithActions
-        statusMessage={bannerMessage}
-        onDismissStatus={() => {
-          setBannerMessage(null);
-          onDismissStatus();
-        }}
-      />
-    </AppDataContext.Provider>
-  );
-}
-
 function AuthPageWithActions({
   statusMessage,
   onDismissStatus,
+  onAuthSuccess,
 }: {
   statusMessage: string | null;
   onDismissStatus: () => void;
+  onAuthSuccess: () => void;
 }) {
   const { handleLogin, handleRegister } = useAuthActions();
+
+  function handleRegisterAndRedirect(
+    name: string,
+    email: string,
+    password: string,
+  ) {
+    const res = handleRegister(name, email, password);
+    if (res.ok) {
+      onAuthSuccess();
+    }
+    return res;
+  }
+
+  function handleLoginAndRedirect(email: string, password: string) {
+    const res = handleLogin(email, password);
+    if (res.ok) {
+      onAuthSuccess();
+    }
+    return res;
+  }
+
   return (
     <AuthPage
-      onLogin={handleLogin}
-      onRegister={handleRegister}
+      onLogin={handleLoginAndRedirect}
+      onRegister={handleRegisterAndRedirect}
       statusMessage={statusMessage}
       onDismissStatus={onDismissStatus}
     />
