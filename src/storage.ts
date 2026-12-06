@@ -190,42 +190,58 @@ function sanitizeTasks(raw: unknown): Task[] {
  */
 export function loadAppData(): { data: AppData; recoveredFromError: boolean } {
   try {
+    // ۱. خواندن متن خام از حافظه محلی
     const rawText = window.localStorage.getItem(STORAGE_KEY);
+
+    // سناریو الف: بار اول اجرای برنامه (هنوز هیچ کلیدی ساخته نشده است)
     if (!rawText) {
       const seed = createSeedData();
       saveAppData(seed);
       return { data: seed, recoveredFromError: false };
     }
 
+    // سناریو ب: تبدیل متن به شیء؛ اگر JSON خراب باشد، پرش به بلوک catch رخ می‌دهد
     const parsed: unknown = JSON.parse(rawText);
+
+    // اعتبارسنجی اولیه: خروجی JSON باید حتماً یک شیء معتبر باشد (نه عدد، بولین یا null)
     if (!parsed || typeof parsed !== "object") {
       const seed = createSeedData();
       saveAppData(seed);
       return { data: seed, recoveredFromError: true };
     }
 
+    // کست ایمن به شیء کلید-مقداری جهت دسترسی به خصوصیات
     const record = parsed as Record<string, unknown>;
+
+    // ۲. فیلتر و ضدعفونی کردن تک‌تک جداول داده
     const users = sanitizeUsers(record.users);
     const members = sanitizeMembers(record.members);
     const projects = sanitizeProjects(record.projects);
     const tasks = sanitizeTasks(record.tasks);
+
+    // ۳. بررسی سلامت کاربر واردشده (بررسی رابطه کلید خارجی):
+    // کاربر واردشده باید رشته باشد و شناسه‌اش واقعاً در جدول کاربران موجود باشد، در غیر این صورت null
     const currentUserId =
       typeof record.currentUserId === "string" &&
       users.some((u) => u.id === record.currentUserId)
         ? record.currentUserId
         : null;
+
+    // ۴. تصفیه کلیدهای یادآور؛ اطمینان از اینکه خروجی حتماً آرایه‌ای از رشته‌هاست
     const dismissedReminderKeys = Array.isArray(record.dismissedReminderKeys)
       ? record.dismissedReminderKeys.filter(
           (k): k is string => typeof k === "string",
         )
       : [];
 
+    // ۵. بررسی حیاتی: برنامه بدون کاربر یا عضو تیم قابل اجرا نیست؛ داده آسیب‌دیده تلقی می‌شود
     if (users.length === 0 || members.length === 0) {
       const seed = createSeedData();
       saveAppData(seed);
       return { data: seed, recoveredFromError: true };
     }
 
+    // سناریو ج: داده کاملاً سالم و پاکسازی‌شده است
     return {
       data: {
         users,
@@ -238,11 +254,13 @@ export function loadAppData(): { data: AppData; recoveredFromError: boolean } {
       recoveredFromError: false,
     };
   } catch {
+    // سناریو د: خطای غیرمنتظره در تجزیه JSON یا خطاهای سیستمی؛ بازنشانی ایمن به داده اولیه
     const seed = createSeedData();
     saveAppData(seed);
     return { data: seed, recoveredFromError: true };
   }
 }
+
 /**
  * ذخیره‌ی کل داده‌ی برنامه در localStorage.
  * خطای احتمالی (مثلاً محدودیت حجم یا حالت خصوصی مرورگر) بی‌صدا نادیده

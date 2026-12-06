@@ -61,7 +61,7 @@ import type { AppData, Task, TaskStatus, TeamMember } from "./types";
 
 function WorkspaceApp() {
   const navigate = useNavigate();
-  // بخش فعال از URL مشتق می‌شود، نه از State (رفع اشکال ۱)
+  // بخش فعال از URL مشتق می‌شود، نه از State )
   const location = useLocation();
 
   // ۱) بارگذاری اولیه (یک بار در طول عمر کامپوننت)
